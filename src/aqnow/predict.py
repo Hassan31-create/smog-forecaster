@@ -12,8 +12,8 @@ from zoneinfo import ZoneInfo
 import joblib
 import pandas as pd
 
-from .config import AQ_VARS, CITIES, HORIZONS, MODELS, TARGET, WEATHER_VARS
-from .features import add_features
+from .config import AQ_VARS, CITIES, FC_VARS, HORIZONS, MODELS, TARGET, WEATHER_VARS
+from .features import add_features, add_forecast_features
 from .ingest import AQ_URL, _get
 
 WX_FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
@@ -44,15 +44,20 @@ def _hourly(url: str, variables: list[str], city: str) -> pd.DataFrame:
     return df.set_index("time")
 
 
-def fetch_recent(city: str) -> tuple[pd.DataFrame, pd.Series]:
-    """Returns (history up to now, CAMS's own PM2.5 forecast after now)."""
+def fetch_recent(city: str) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame]:
+    """Returns (history up to now, CAMS's own PM2.5 forecast after now, weather forecast table).
+
+    The weather table mimics the training-time archive: column f'{var}_d{N}' holds
+    the *latest* forecast, which is what a forecaster issuing now would see.
+    """
     aq = _hourly(AQ_URL, AQ_VARS, city)
-    wx = _hourly(WX_FORECAST_URL, WEATHER_VARS, city)
+    wx = _hourly(WX_FORECAST_URL, sorted(set(WEATHER_VARS) | set(FC_VARS)), city)
     df = aq.join(wx, how="inner").asfreq("h")
     now = pd.Timestamp(datetime.now(ZoneInfo(CITIES[city]["tz"])).replace(tzinfo=None)).floor("h")
     history = df[df.index <= now].ffill(limit=3)
     cams_future = df.loc[df.index > now, TARGET]
-    return history, cams_future
+    wxfc = pd.DataFrame({f"{v}_d{n}": wx[v] for n in (1, 2, 3) for v in FC_VARS}, index=wx.index)
+    return history, cams_future, wxfc
 
 
 def load_models(city: str) -> dict[int, dict]:
@@ -61,13 +66,13 @@ def load_models(city: str) -> dict[int, dict]:
 
 
 def forecast(city: str) -> dict:
-    history, cams_future = fetch_recent(city)
+    history, cams_future, wxfc = fetch_recent(city)
     feats = add_features(history)
     issued = feats.index[-1]
-    x_now = feats.iloc[[-1]]
     rows = []
     for h, bundle in load_models(city).items():
-        pred = float(bundle["model"].predict(x_now[bundle["features"]])[0])
+        f = add_forecast_features(feats, wxfc, h) if bundle.get("variant") == "weather" else feats
+        pred = float(bundle["model"].predict(f.iloc[[-1]][bundle["features"]])[0])
         valid = issued + pd.Timedelta(hours=h)
         cams = cams_future.get(valid)
         rows.append({

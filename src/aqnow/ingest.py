@@ -21,10 +21,11 @@ from datetime import date, timedelta
 import pandas as pd
 import requests
 
-from .config import AQ_VARS, CITIES, DATA_RAW, START_DATE, WEATHER_VARS
+from .config import AQ_VARS, CITIES, DATA_RAW, FC_START, FC_VARS, START_DATE, WEATHER_VARS
 
 AQ_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 WX_URL = "https://archive-api.open-meteo.com/v1/archive"
+PREV_RUNS_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
 OPENAQ_URL = "https://api.openaq.org/v3"
 
 
@@ -101,6 +102,13 @@ def fetch_openaq_pm25(city: str, start: str, end: str, radius_m: int = 25_000) -
     return df.drop_duplicates("time").set_index("time").sort_index()
 
 
+def fetch_weather_forecasts(city: str, start: str, end: str, days: tuple[int, ...] = (1, 2, 3)) -> pd.DataFrame:
+    """Archived forecasts: column f'{var}_d{N}' = forecast for that hour made ~N days earlier."""
+    variables = [f"{v}_previous_day{n}" for n in days for v in FC_VARS]
+    df = fetch_open_meteo(PREV_RUNS_URL, variables, city, start, end)
+    return df.rename(columns=lambda c: c.replace("_previous_day", "_d"))
+
+
 def ingest_city(city: str, end: str | None = None) -> pd.DataFrame:
     # Weather archive lags real time by a few days.
     end = end or (date.today() - timedelta(days=7)).isoformat()
@@ -117,6 +125,9 @@ def ingest_city(city: str, end: str | None = None) -> pd.DataFrame:
     out = DATA_RAW / f"{city}.parquet"
     df.to_parquet(out)
     print(f"  saved {len(df):,} rows -> {out.relative_to(DATA_RAW.parents[1])}")
+    fc = fetch_weather_forecasts(city, FC_START, end)
+    fc.to_parquet(DATA_RAW / f"{city}_wxfc.parquet")
+    print(f"  saved {len(fc):,} rows of archived weather forecasts")
     return df
 
 

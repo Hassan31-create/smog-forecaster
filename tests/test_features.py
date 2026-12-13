@@ -27,6 +27,19 @@ def test_no_feature_peeks_into_future():
     assert (X.loc[t, lag_cols].dropna() <= X.loc[t, "pm2_5"]).all()
 
 
+def test_forecast_features_read_target_hour_from_right_lead_time():
+    df = _toy()
+    idx = df.index
+    # d1 forecast value encodes its own timestamp (hours since start) + 1000
+    wxfc = pd.DataFrame({"temperature_2m_d1": np.arange(len(idx)) + 1000.0,
+                         "temperature_2m_d2": np.nan, "temperature_2m_d3": np.nan}, index=idx)
+    df["temperature_2m"] = 0.0
+    X, _ = make_supervised(df, horizon=24, wxfc=wxfc)
+    t = X.index[100]
+    # on row t, fx_temperature_2m must be the d1 forecast for t+24h
+    assert X.loc[t, "fx_temperature_2m"] == 1000 + 100 + 24
+
+
 def test_last_rows_dropped_when_target_missing():
     df = _toy()
     X, y = make_supervised(df, horizon=72)

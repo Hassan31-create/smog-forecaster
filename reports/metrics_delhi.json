@@ -22,28 +22,40 @@
         "n": 8761
       },
       "lightgbm": {
-        "MAE": 25.49,
-        "RMSE": 36.64,
-        "unhealthy_class_acc": 0.832,
+        "MAE": 23.21,
+        "RMSE": 33.27,
+        "unhealthy_class_acc": 0.841,
         "n": 8761
       },
-      "best_iteration": 216,
+      "variants": {
+        "base": {
+          "valid_MAE": 16.81,
+          "test_MAE": 25.49
+        },
+        "weather": {
+          "valid_MAE": 15.78,
+          "test_MAE": 23.21
+        }
+      },
+      "chosen_variant": "weather",
+      "best_iteration": 505,
       "test_period": [
         "2025-12-05 23:00:00",
         "2026-12-05 23:00:00"
       ],
-      "lightgbm_vs_persistence_MAE_gain": 0.093,
+      "lightgbm_vs_persistence_MAE_gain": 0.174,
+      "lightgbm_vs_climatology_MAE_gain": 0.263,
       "top_features": [
         "doy_sin",
-        "doy_cos",
         "pm2_5_mean168",
-        "pm2_5_max72",
-        "pm2_5_max168",
+        "doy_cos",
         "pm2_5_mean72",
-        "pm2_5_max24",
         "pm2_5_lag168",
-        "aerosol_optical_depth",
-        "pm2_5_mean24"
+        "pm2_5_max72",
+        "pm2_5_max24",
+        "pm2_5_max168",
+        "pm2_5_mean24",
+        "aerosol_optical_depth"
       ]
     },
     "t+48h": {
@@ -66,27 +78,39 @@
         "n": 8761
       },
       "lightgbm": {
-        "MAE": 29.29,
-        "RMSE": 42.17,
-        "unhealthy_class_acc": 0.799,
+        "MAE": 26.31,
+        "RMSE": 37.61,
+        "unhealthy_class_acc": 0.819,
         "n": 8761
       },
-      "best_iteration": 158,
+      "variants": {
+        "base": {
+          "valid_MAE": 19.38,
+          "test_MAE": 29.29
+        },
+        "weather": {
+          "valid_MAE": 19.14,
+          "test_MAE": 26.31
+        }
+      },
+      "chosen_variant": "weather",
+      "best_iteration": 377,
       "test_period": [
         "2025-12-04 23:00:00",
         "2026-12-04 23:00:00"
       ],
-      "lightgbm_vs_persistence_MAE_gain": 0.152,
+      "lightgbm_vs_persistence_MAE_gain": 0.238,
+      "lightgbm_vs_climatology_MAE_gain": 0.163,
       "top_features": [
         "doy_sin",
         "doy_cos",
-        "pm2_5_max168",
         "pm2_5_mean168",
+        "pm2_5_max168",
         "pm2_5_max72",
         "pm2_5_mean72",
-        "pm2_5_max24",
         "pm2_5_lag168",
-        "dew_point_2m",
+        "pm2_5_max24",
+        "pm2_5_mean24",
         "aerosol_optical_depth"
       ]
     },
@@ -110,28 +134,40 @@
         "n": 8761
       },
       "lightgbm": {
-        "MAE": 31.18,
-        "RMSE": 44.65,
-        "unhealthy_class_acc": 0.771,
+        "MAE": 27.22,
+        "RMSE": 38.67,
+        "unhealthy_class_acc": 0.805,
         "n": 8761
       },
-      "best_iteration": 119,
+      "variants": {
+        "base": {
+          "valid_MAE": 20.11,
+          "test_MAE": 31.18
+        },
+        "weather": {
+          "valid_MAE": 19.87,
+          "test_MAE": 27.22
+        }
+      },
+      "chosen_variant": "weather",
+      "best_iteration": 842,
       "test_period": [
         "2025-12-03 23:00:00",
         "2026-12-03 23:00:00"
       ],
-      "lightgbm_vs_persistence_MAE_gain": 0.195,
+      "lightgbm_vs_persistence_MAE_gain": 0.297,
+      "lightgbm_vs_climatology_MAE_gain": 0.134,
       "top_features": [
         "doy_sin",
-        "doy_cos",
-        "pm2_5_max168",
-        "pm2_5_max72",
         "pm2_5_mean168",
+        "doy_cos",
         "pm2_5_mean72",
-        "dust",
-        "dew_point_2m",
-        "pm2_5_max24",
-        "pm2_5_lag168"
+        "pm2_5_max168",
+        "pm2_5_lag168",
+        "aerosol_optical_depth",
+        "pm2_5_lag72",
+        "pm2_5_max72",
+        "pm2_5_max24"
       ]
     }
   }

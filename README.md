@@ -14,18 +14,21 @@ The dashboard (`app.py`) pulls fresh data every hour, shows the last 7 days, and
 
 ## Results so far (Lahore, test year = most recent 12 months, never seen in training)
 
-| Horizon | Persistence MAE | Climatology MAE | **LightGBM MAE** | vs persistence |
+| Horizon | Persistence | Climatology | v1: no weather forecasts | **v2: + weather forecasts** |
 |---|---|---|---|---|
-| t+24h | 23.37 | 26.22 | **21.41** | +8% |
-| t+48h | 28.43 | 26.30 | **24.89** | +12% |
-| t+72h | 30.96 | **26.44** | 27.09 | +12% |
+| t+24h | 23.37 | 26.22 | 21.41 | **18.81** |
+| t+48h | 28.43 | 26.30 | 24.89 | **21.06** |
+| t+72h | 30.96 | 26.44 | 27.09 ❌ | **22.32** |
 
-*MAE in µg/m³. Full metrics for all four cities are in `reports/`. The model beats
-persistence in every city at every horizon (+8% to +21%).*
+*MAE in µg/m³, lower is better. Full metrics for all four cities are in `reports/`.*
 
-**Honest finding:** at 72h the model still loses to simple seasonal climatology.
-Information available *now* stops being useful that far ahead, so the model needs
-**weather forecasts** (next on the roadmap) to win at longer horizons.
+**What changed in v2:** v1 lost to simple seasonal climatology at 72h, because information
+available *now* says little about three days out. v2 adds the **weather forecast for the
+target day, exactly as it was issued at the time** (Open-Meteo's archive of past forecast
+runs), not the weather that actually happened, which would leak the future. Lahore's 72h
+error dropped **18%**, and the model now beats every baseline at every horizon in all four cities.
+Whether to use the weather variant is decided per city and horizon on the validation
+period only.
 
 ## Approach
 
@@ -60,8 +63,9 @@ key to pull ground-sensor PM2.5 alongside the model estimates.
 ## Roadmap
 
 - [x] **Week 1:** data pipeline, features, baselines, LightGBM, leakage tests
+- [x] **Deployed** on Streamlit Community Cloud with health advice per forecast
 - [ ] **Week 2:** better model
-  - [ ] Add Open-Meteo weather *forecasts* as features (fixes the 72h result)
+  - [x] Add archived weather *forecasts* as features (fixed the 72h result)
   - [ ] NASA FIRMS fire counts upwind of the city (crop burning)
   - [ ] Ground-truth target from OpenAQ; compare against the CAMS model itself
   - [ ] Multi-city model (Lahore, Delhi, Karachi, Islamabad) + quantile/interval forecasts

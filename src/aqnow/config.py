@@ -32,5 +32,18 @@ WEATHER_VARS = [
     "boundary_layer_height",
 ]
 
+# Weather *forecasts* as they were issued at the time (Open-Meteo Previous Runs API).
+# Archive starts 2024-01-21; boundary-layer height is not archived.
+FC_START = "2024-02-01"
+FC_VARS = [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "precipitation",
+    "surface_pressure",
+    "cloud_cover",
+]
+
 TARGET = "pm2_5"
 HORIZONS = [24, 48, 72]  # hours ahead

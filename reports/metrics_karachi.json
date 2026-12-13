@@ -27,12 +27,24 @@
         "unhealthy_class_acc": 0.954,
         "n": 8761
       },
+      "variants": {
+        "base": {
+          "valid_MAE": 7.44,
+          "test_MAE": 6.6
+        },
+        "weather": {
+          "valid_MAE": 7.54,
+          "test_MAE": 6.53
+        }
+      },
+      "chosen_variant": "base",
       "best_iteration": 144,
       "test_period": [
         "2025-12-05 23:00:00",
         "2026-12-05 23:00:00"
       ],
       "lightgbm_vs_persistence_MAE_gain": 0.13,
+      "lightgbm_vs_climatology_MAE_gain": 0.27,
       "top_features": [
         "doy_cos",
         "doy_sin",
@@ -71,12 +83,24 @@
         "unhealthy_class_acc": 0.952,
         "n": 8761
       },
+      "variants": {
+        "base": {
+          "valid_MAE": 9.06,
+          "test_MAE": 7.32
+        },
+        "weather": {
+          "valid_MAE": 9.08,
+          "test_MAE": 7.1
+        }
+      },
+      "chosen_variant": "base",
       "best_iteration": 150,
       "test_period": [
         "2025-12-04 23:00:00",
         "2026-12-04 23:00:00"
       ],
       "lightgbm_vs_persistence_MAE_gain": 0.177,
+      "lightgbm_vs_climatology_MAE_gain": 0.189,
       "top_features": [
         "doy_sin",
         "doy_cos",
@@ -110,28 +134,40 @@
         "n": 8761
       },
       "lightgbm": {
-        "MAE": 7.61,
-        "RMSE": 10.93,
-        "unhealthy_class_acc": 0.957,
+        "MAE": 7.3,
+        "RMSE": 10.58,
+        "unhealthy_class_acc": 0.956,
         "n": 8761
       },
-      "best_iteration": 41,
+      "variants": {
+        "base": {
+          "valid_MAE": 9.58,
+          "test_MAE": 7.61
+        },
+        "weather": {
+          "valid_MAE": 9.11,
+          "test_MAE": 7.3
+        }
+      },
+      "chosen_variant": "weather",
+      "best_iteration": 438,
       "test_period": [
         "2025-12-03 23:00:00",
         "2026-12-03 23:00:00"
       ],
-      "lightgbm_vs_persistence_MAE_gain": 0.209,
+      "lightgbm_vs_persistence_MAE_gain": 0.241,
+      "lightgbm_vs_climatology_MAE_gain": 0.192,
       "top_features": [
         "doy_sin",
-        "doy_cos",
         "pm2_5_mean168",
+        "doy_cos",
         "pm2_5_max72",
         "pm2_5_max168",
         "pm2_5_mean72",
-        "dust",
         "pm2_5_max24",
-        "pm2_5_lag72",
-        "temperature_2m"
+        "fx_relative_humidity_2m_24h",
+        "fx_surface_pressure_24h",
+        "pm2_5_lag168"
       ]
     }
   }

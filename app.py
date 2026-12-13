@@ -25,6 +25,17 @@ STATUS = {  # reserved status colors, always shown with an icon + label
     "Hazardous": ("#dc3c3d", "🟤"),
 }
 
+# Based on US EPA AirNow activity guidance for PM2.5
+ADVICE = {
+    "Good": "Air quality is good. A great time for outdoor activities.",
+    "Moderate": "Acceptable for most people. Unusually sensitive people should consider shorter or lighter outdoor exercise.",
+    "Unhealthy for sensitive groups": "Children, older adults and people with asthma, heart or lung disease should reduce long or intense outdoor activity.",
+    "Unhealthy": "Everyone should reduce long or intense outdoor activity. Sensitive groups should avoid it; consider a mask (N95) outdoors.",
+    "Very unhealthy": "Everyone should avoid long or intense outdoor activity. Sensitive groups should stay indoors with windows closed.",
+    "Hazardous": "Everyone should avoid all outdoor physical activity. Stay indoors, keep windows closed and use an air purifier if available.",
+}
+SEVERITY = list(ADVICE)
+
 st.set_page_config(page_title="Smog Forecaster", page_icon="🌫️", layout="wide")
 
 
@@ -62,6 +73,13 @@ for col, row in zip(cols[1:], fc.itertuples()):
     col.metric(f"In {row.horizon_h} h", f"{row.pm2_5:.0f} µg/m³")
     col.markdown(f"{icon} **{row.category}**  \n<span style='color:#666'>{row.valid_time:%a %d %b, %H:%M}</span>",
                  unsafe_allow_html=True)
+
+# --- Health advice for the worst forecast in the next 3 days -------------------
+worst = fc.loc[fc["category"].map(SEVERITY.index).idxmax()]
+icon = STATUS[worst["category"]][1]
+box = st.success if worst["category"] in ("Good", "Moderate") else st.warning
+box(f"{icon} **Next 3 days, worst expected: {worst['category']}** (around {worst['valid_time']:%A}).  \n"
+    f"{ADVICE[worst['category']]}")
 
 # --- Chart: last 7 days + forecast points --------------------------------------
 hist = r["history"].reset_index().rename(columns={"time": "Time", TARGET: "PM2.5"})
@@ -103,21 +121,28 @@ with st.expander("Forecast table (with the CAMS physics model for comparison)"):
 m = get_metrics(city)
 if m:
     with st.expander("How accurate is it? (back-test on the most recent 12 months)"):
-        rows = [{"Horizon": h, "Model MAE": v["lightgbm"]["MAE"], "Persistence MAE": v["persistence"]["MAE"],
-                 "Climatology MAE": v["climatology"]["MAE"],
-                 "Improvement vs persistence": f"{v['lightgbm_vs_persistence_MAE_gain']:+.0%}"}
-                for h, v in m["horizons"].items()]
+        rows = []
+        for h, v in m["horizons"].items():
+            best_baseline = min(v["persistence"]["MAE"], v["climatology"]["MAE"])
+            rows.append({
+                "Horizon": h, "Our model MAE": v["lightgbm"]["MAE"],
+                "Persistence MAE": v["persistence"]["MAE"], "Climatology MAE": v["climatology"]["MAE"],
+                "Better than best baseline by": f"{1 - v['lightgbm']['MAE'] / best_baseline:+.0%}",
+                "Uses weather forecasts": "✅" if v.get("chosen_variant") == "weather" else "—",
+            })
         st.dataframe(pd.DataFrame(rows), hide_index=True)
         st.caption("MAE = mean absolute error in µg/m³ (lower is better). Persistence = 'it will stay as it is now'. "
-                   "Climatology = the historical average for that month and hour.")
+                   "Climatology = the historical average for that month and hour. Whether a model uses weather "
+                   "forecasts was decided on a separate validation period, never on this test year.")
 
 with st.expander("About this project"):
     st.markdown("""
 - **Why:** winter smog in Lahore and Delhi regularly reaches *hazardous* levels. A 1–3 day warning lets
   schools, hospitals and families plan ahead.
 - **Data:** hourly CAMS air-quality estimates + ERA5 weather (via Open-Meteo), Aug 2022 onward.
-- **Model:** one LightGBM model per city and horizon, using features available at forecast time only
-  (lags, rolling stats, boundary-layer ventilation, wind vectors, crop-burning season).
+- **Model:** one LightGBM model per city and horizon, using information available at forecast time only:
+  recent pollution (lags, rolling stats), current weather, boundary-layer ventilation, crop-burning season,
+  and **weather forecasts for the target day as they were issued at the time** (Open-Meteo Previous Runs archive).
 - **Limitations:** the training target is the CAMS *model estimate*, not ground sensors (validation
   against OpenAQ sensors is in progress). EPA categories are defined on 24-hour averages, so treat them as a guide here.
 """)

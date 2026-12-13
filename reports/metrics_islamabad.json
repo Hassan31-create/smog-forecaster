@@ -1,0 +1,138 @@
+{
+  "city": "islamabad",
+  "target": "pm2_5",
+  "horizons": {
+    "t+24h": {
+      "persistence": {
+        "MAE": 10.34,
+        "RMSE": 14.46,
+        "unhealthy_class_acc": 0.858,
+        "n": 8761
+      },
+      "mean_last_24h": {
+        "MAE": 14.9,
+        "RMSE": 19.61,
+        "unhealthy_class_acc": 0.792,
+        "n": 8761
+      },
+      "climatology": {
+        "MAE": 11.97,
+        "RMSE": 16.18,
+        "unhealthy_class_acc": 0.855,
+        "n": 8761
+      },
+      "lightgbm": {
+        "MAE": 9.53,
+        "RMSE": 13.04,
+        "unhealthy_class_acc": 0.874,
+        "n": 8761
+      },
+      "best_iteration": 167,
+      "test_period": [
+        "2025-12-05 23:00:00",
+        "2026-12-05 23:00:00"
+      ],
+      "lightgbm_vs_persistence_MAE_gain": 0.078,
+      "top_features": [
+        "doy_cos",
+        "doy_sin",
+        "pm2_5_mean168",
+        "pm2_5_max168",
+        "pm2_5_max72",
+        "aerosol_optical_depth",
+        "pm2_5_mean72",
+        "pm2_5_max24",
+        "pm2_5",
+        "pm2_5_lag168"
+      ]
+    },
+    "t+48h": {
+      "persistence": {
+        "MAE": 12.38,
+        "RMSE": 17.1,
+        "unhealthy_class_acc": 0.837,
+        "n": 8761
+      },
+      "mean_last_24h": {
+        "MAE": 15.84,
+        "RMSE": 21.06,
+        "unhealthy_class_acc": 0.784,
+        "n": 8761
+      },
+      "climatology": {
+        "MAE": 11.98,
+        "RMSE": 16.17,
+        "unhealthy_class_acc": 0.855,
+        "n": 8761
+      },
+      "lightgbm": {
+        "MAE": 11.01,
+        "RMSE": 14.82,
+        "unhealthy_class_acc": 0.864,
+        "n": 8761
+      },
+      "best_iteration": 143,
+      "test_period": [
+        "2025-12-04 23:00:00",
+        "2026-12-04 23:00:00"
+      ],
+      "lightgbm_vs_persistence_MAE_gain": 0.111,
+      "top_features": [
+        "doy_sin",
+        "doy_cos",
+        "pm2_5_mean168",
+        "pm2_5_max168",
+        "pm2_5_max72",
+        "pm2_5_max24",
+        "aerosol_optical_depth",
+        "surface_pressure",
+        "pm2_5_mean72",
+        "dust"
+      ]
+    },
+    "t+72h": {
+      "persistence": {
+        "MAE": 13.47,
+        "RMSE": 18.54,
+        "unhealthy_class_acc": 0.831,
+        "n": 8761
+      },
+      "mean_last_24h": {
+        "MAE": 16.63,
+        "RMSE": 21.81,
+        "unhealthy_class_acc": 0.769,
+        "n": 8761
+      },
+      "climatology": {
+        "MAE": 11.99,
+        "RMSE": 16.16,
+        "unhealthy_class_acc": 0.855,
+        "n": 8761
+      },
+      "lightgbm": {
+        "MAE": 11.62,
+        "RMSE": 15.69,
+        "unhealthy_class_acc": 0.854,
+        "n": 8761
+      },
+      "best_iteration": 94,
+      "test_period": [
+        "2025-12-03 23:00:00",
+        "2026-12-03 23:00:00"
+      ],
+      "lightgbm_vs_persistence_MAE_gain": 0.137,
+      "top_features": [
+        "doy_sin",
+        "doy_cos",
+        "pm2_5_mean168",
+        "pm2_5_max168",
+        "pm2_5_max72",
+        "pm2_5_mean72",
+        "pm2_5_lag168",
+        "dust",
+        "aerosol_optical_depth",
+        "pm2_5_lag72"
+      ]
+    }
+  }
+}
